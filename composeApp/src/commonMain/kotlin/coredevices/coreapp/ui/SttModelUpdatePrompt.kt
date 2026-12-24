@@ -82,10 +82,11 @@ fun SttModelUpdatePrompt() {
                     val restored = CactusSTTMode.fromId(
                         settings.getInt(STT_MODE_BEFORE_UPDATE_KEY, CactusSTTMode.RemoteOnly.id)
                     )
+                    val currentMode = configHolder.config.value.sttConfig.mode
                     configHolder.update(
                         configHolder.config.value.copy(
                             sttConfig = configHolder.config.value.sttConfig.copy(
-                                mode = restored,
+                                mode = if (currentMode == CactusSTTMode.RemoteOnly) restored else currentMode,
                                 modelName = sttModel,
                             )
                         )

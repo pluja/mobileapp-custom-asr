@@ -430,7 +430,6 @@ import coredevices.util.CoreConfig
 import coredevices.util.CoreConfigHolder
 import coredevices.util.Permission
 import coredevices.util.PermissionRequester
-import coredevices.util.STTConfig
 import coredevices.util.emailOrNull
 import coredevices.util.models.CactusSTTMode
 import coredevices.util.models.ModelDownloadStatus
@@ -888,7 +887,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     } else {
                         coreConfigHolder.update(
                             coreConfig.copy(
-                                sttConfig = STTConfig(
+                                sttConfig = coreConfig.sttConfig.copy(
                                     mode = pendingSTTMode,
                                     modelName = recommendedModelFinal.slug
                                 )
