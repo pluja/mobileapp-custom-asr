@@ -765,10 +765,14 @@
     <string name="settings_speech_engine_remote_first">Cloud, with local fallback (Recommended)</string>
     <string name="settings_speech_engine_local_first">Local, cloud fallback</string>
     <string name="settings_speech_engine_local_only">Local only</string>
+    <string name="settings_speech_engine_custom">Custom server (advanced)</string>
     <string name="settings_speech_engine_platform_detail">Private, stays on this phone</string>
     <string name="settings_speech_engine_remote_only_detail">Best performance, requires connection</string>
     <string name="settings_speech_engine_download_detail">Requires 400MB download</string>
     <string name="settings_speech_engine_local_only_detail">Complete privacy, requires 400MB download</string>
+    <string name="settings_speech_engine_custom_detail">Your own server or API key, set up by you</string>
+    <string name="settings_speech_custom_server">Custom Speech Server</string>
+    <string name="settings_speech_custom_server_subtitle">Address, API key and model</string>
     <string name="settings_speech_engine_unsupported">This device doesn't support local speech recognition</string>
     <string name="settings_speech_model_downloaded">Downloaded</string>
     <string name="settings_speech_model_download_size">%1$d MB download</string>

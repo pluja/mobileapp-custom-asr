@@ -58,6 +58,7 @@ import coredevices.util.models.CactusSTTMode
 import coredevices.util.queue.TaskStatus
 import coredevices.util.transcription.CactusModelPathProvider
 import coredevices.util.transcription.CactusTranscriptionService
+import coredevices.util.transcription.CustomSttServerService
 import coredevices.util.transcription.HybridTranscriptionService
 import coredevices.util.transcription.KirinkiTranscriptionService
 import coredevices.util.transcription.LocalTranscriptionService
@@ -67,6 +68,7 @@ import coredevices.util.models.ModelDownloadManager
 import coredevices.util.transcription.TranscriptionService
 import coredevices.util.CoreConfig
 import coredevices.util.CoreConfigFlow
+import coredevices.util.CoreConfigHolder
 import coredevices.util.STTConfig
 import coredevices.api.WisprFlowAuth
 import coredevices.mcp.data.SemanticResult
@@ -568,6 +570,7 @@ class RingRecordingE2ETest {
         singleOf(::WisprFlowAuth)
         singleOf(::WisprFlowRESTTranscriptionService)
         singleOf(::KirinkiTranscriptionService)
+        single { CustomSttServerService(CoreConfigHolder(CoreConfig(), get(), Json), get(), get(), inject()) }
 
         // Cactus local transcription
         single { CactusModelProvider() }
@@ -599,7 +602,7 @@ class RingRecordingE2ETest {
         }
         single { ModelDownloadManager(context) }
         single {
-            HybridTranscriptionService(get(), get(), get(), get(), get(), PlatformSpeechRecognizer(), get())
+            HybridTranscriptionService(get(), get(), get(), get(), get(), PlatformSpeechRecognizer(), get(), get())
         } binds arrayOf(TranscriptionService::class, LocalTranscriptionService::class)
 
         // MCP tools

@@ -135,4 +135,17 @@ data class STTConfig(
     val modelName: String? = null,
     /** ISO 639-1 language code. Null means auto-detect. */
     val spokenLanguage: String? = null,
+    val customServer: CustomSttServer? = null,
 )
+
+/** The API key is kept in secure storage, not here. */
+@Serializable
+data class CustomSttServer(
+    /** Full address of the transcription endpoint. */
+    val url: String,
+    /** Empty when the server doesn't need one. */
+    val model: String = "",
+) {
+    /** [STTConfig] is written to the logs, and the address is private to the user. */
+    override fun toString() = "CustomSttServer(model=$model)"
+}

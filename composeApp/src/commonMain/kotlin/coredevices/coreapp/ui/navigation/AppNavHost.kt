@@ -23,6 +23,7 @@ import coredevices.ring.ui.navigation.RingRoute
 import coredevices.coreapp.ui.SpeechModelDownloadDialog
 import coredevices.coreapp.ui.screens.BugReportScreen
 import coredevices.coreapp.ui.screens.BugReportsListScreen
+import coredevices.coreapp.ui.screens.CustomSttServerScreen
 import coredevices.coreapp.ui.screens.OnboardingScreen
 import coredevices.coreapp.ui.screens.ringonboarding.RingOnboardingScreen
 import coredevices.coreapp.ui.screens.ViewBugReportScreen
@@ -141,6 +142,9 @@ fun AppNavHost(navController: NavHostController, startDestination: Any) {
         )
         dialog<CommonRoutes.SpeechModelDownloadDialog> {
             SpeechModelDownloadDialog(onDismiss = { coreNav.goBack() })
+        }
+        composable<CommonRoutes.CustomSttServerRoute> {
+            CustomSttServerScreen(coreNav)
         }
         if (CommonBuildKonfig.QA) {
             composable<CommonRoutes.BugReport>(

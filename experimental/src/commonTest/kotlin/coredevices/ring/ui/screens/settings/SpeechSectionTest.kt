@@ -15,6 +15,7 @@ class SpeechSectionTest {
     fun onlyTheEnginesThatReachTheCloudNeedAnAccount() {
         assertFalse(CactusSTTMode.LocalOnly.needsSignIn())
         assertFalse(CactusSTTMode.PlatformOnly.needsSignIn())
+        assertFalse(CactusSTTMode.CustomServer.needsSignIn())
         assertTrue(CactusSTTMode.RemoteOnly.needsSignIn())
         assertTrue(CactusSTTMode.RemoteFirst.needsSignIn())
         assertTrue(CactusSTTMode.LocalFirst.needsSignIn())
@@ -56,5 +57,12 @@ class SpeechSectionTest {
         assertTrue(CactusSTTMode.RemoteFirst.needsLocalModel())
         assertFalse(CactusSTTMode.RemoteOnly.needsLocalModel())
         assertFalse(CactusSTTMode.PlatformOnly.needsLocalModel())
+        assertFalse(CactusSTTMode.CustomServer.needsLocalModel())
+    }
+
+    @Test
+    fun aPhoneThatCannotRunLocalModelsStillOffersTheOtherEngines() {
+        val blocked = indexSpeechModes.filter { speechEngineBlockedReason(it, onDeviceSupported = false) != null }
+        assertEquals(listOf(CactusSTTMode.RemoteFirst, CactusSTTMode.LocalFirst, CactusSTTMode.LocalOnly), blocked)
     }
 }

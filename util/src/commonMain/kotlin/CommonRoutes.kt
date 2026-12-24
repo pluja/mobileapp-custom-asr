@@ -68,6 +68,9 @@ object CommonRoutes {
     @Serializable
     data object SpeechModelDownloadDialog : CoreRoute
 
+    @Serializable
+    data object CustomSttServerRoute : CoreRoute
+
     const val SPEECH_MODEL_DOWNLOAD_DEEP_LINK_PATH = "speech-model"
     const val SPEECH_MODEL_DOWNLOAD_DEEP_LINK = "pebblecore://deep-link/$SPEECH_MODEL_DOWNLOAD_DEEP_LINK_PATH"
 }

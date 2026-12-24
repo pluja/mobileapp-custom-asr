@@ -474,6 +474,7 @@ fun IndexSettings(coreNav: CoreNav) {
                     },
                     onRequireSignIn = { showSignInDialog = true },
                     onShowModelDownload = { coreNav.navigateTo(CommonRoutes.SpeechModelDownloadDialog) },
+                    onConfigureCustomServer = { coreNav.navigateTo(CommonRoutes.CustomSttServerRoute) },
                 )
             }
             if (ringPaired && coreConfig.showIndexBatteryLife) {

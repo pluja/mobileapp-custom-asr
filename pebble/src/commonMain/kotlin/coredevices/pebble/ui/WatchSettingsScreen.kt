@@ -156,6 +156,8 @@ import coreapp.pebble.generated.resources.settings_cloud_recognition_provider
 import coreapp.pebble.generated.resources.settings_complications
 import coreapp.pebble.generated.resources.settings_complications_desc
 import coreapp.pebble.generated.resources.settings_configure_appstore_sources
+import coreapp.pebble.generated.resources.settings_custom_speech_server
+import coreapp.pebble.generated.resources.settings_custom_speech_server_desc
 import coreapp.pebble.generated.resources.settings_data_usage
 import coreapp.pebble.generated.resources.settings_data_usage_desc
 import coreapp.pebble.generated.resources.settings_declined_events
@@ -346,6 +348,7 @@ import coreapp.pebble.generated.resources.settings_store_notifications_desc
 import coreapp.pebble.generated.resources.settings_stt_cloud_local_fallback
 import coreapp.pebble.generated.resources.settings_stt_cloud_only
 import coreapp.pebble.generated.resources.settings_stt_cloud_requires_sign_in
+import coreapp.pebble.generated.resources.settings_stt_custom_server
 import coreapp.pebble.generated.resources.settings_stt_downloading_background
 import coreapp.pebble.generated.resources.settings_stt_local_cloud_fallback
 import coreapp.pebble.generated.resources.settings_stt_local_only
@@ -2171,6 +2174,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             CactusSTTMode.RebbleFirst,
                             CactusSTTMode.RebbleFallback -> rebbleVoiceAvailable
                             CactusSTTMode.PlatformOnly -> platformSttAvailable
+                            CactusSTTMode.CustomServer -> navBarNav != null
                             else -> true
                         }
                     },
@@ -2184,7 +2188,9 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                                 it == CactusSTTMode.LocalFirst ||
                                 it == CactusSTTMode.RebbleFirst ||
                                 it == CactusSTTMode.RebbleFallback
-                        if (isRebble && !rebbleVoiceAvailable) {
+                        if (it == CactusSTTMode.CustomServer) {
+                            navBarNav?.navigateTo(CommonRoutes.CustomSttServerRoute)
+                        } else if (isRebble && !rebbleVoiceAvailable) {
                             scope.launch { snackbarDisplay.showSnackbar(getString(Res.string.settings_stt_rebble_requires_subscription)) }
                             showSignInDialog = true
                         } else if (isPlatform && !platformSttAvailable) {
@@ -2227,6 +2233,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             CactusSTTMode.RebbleFirst -> stringResource(Res.string.settings_stt_rebble_local_fallback)
                             CactusSTTMode.RebbleFallback -> stringResource(Res.string.settings_stt_local_rebble_fallback)
                             CactusSTTMode.PlatformOnly -> stringResource(Res.string.settings_stt_system)
+                            CactusSTTMode.CustomServer -> stringResource(Res.string.settings_stt_custom_server)
                         }
                     },
                     extraSupportingContent = {
@@ -2264,11 +2271,21 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                             CactusSTTMode.RemoteOnly,
                             CactusSTTMode.RebbleOnly,
                             CactusSTTMode.PlatformOnly,
+                            CactusSTTMode.CustomServer,
                         ) || hasOfflineModels
                     },
                     action = {
                         nav.navigateTo(PebbleNavBarRoutes.OfflineModelsRoute)
                     },
+                ) },
+                navBarNav?.let { nav -> basicSettingsActionItem(
+                    title = SettingsText(Res.string.settings_custom_speech_server),
+                    description = SettingsText(Res.string.settings_custom_speech_server_desc),
+                    keywords = "stt speech recognition openai whisper self-hosted api key",
+                    topLevelType = TopLevelType.Phone,
+                    section = Section.Speech,
+                    show = { coreConfig.sttConfig.mode == CactusSTTMode.CustomServer },
+                    action = { nav.navigateTo(CommonRoutes.CustomSttServerRoute) },
                 ) },
                 navBarNav?.let { nav -> basicSettingsActionItem(
                     title = SettingsText(Res.string.settings_system_speech_model),
@@ -2293,6 +2310,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                 ),
                 SettingsItem(
                     title = SettingsText(Res.string.settings_cloud_recognition_provider),
+                    show = { coreConfig.sttConfig.mode != CactusSTTMode.CustomServer },
                     isDebugSetting = false,
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,

@@ -222,7 +222,7 @@ class CactusTranscriptionService(
 
     private suspend fun initIfNeeded() {
         val config = sttConfig.value
-        if (config.mode == CactusSTTMode.RemoteOnly) return
+        if (config.mode == CactusSTTMode.RemoteOnly || config.mode == CactusSTTMode.CustomServer) return
         if (!isCactusSupported()) return
         val sttModelName = sttConfig.value.modelName ?: CommonBuildKonfig.CACTUS_STT_MODEL
         if (!modelProvider.isModelDownloaded(sttModelName) ||

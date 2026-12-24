@@ -47,6 +47,7 @@ class HybridTranscriptionService(
     private val analytics: CoreAnalytics,
     private val platform: PlatformSpeechRecognizer,
     private val modelDownloads: ModelDownloadManager,
+    private val customServer: CustomSttServerService,
     private val networkConnection: Flow<String?>? = null,
 ) : LocalTranscriptionService {
     companion object {
@@ -137,6 +138,7 @@ class HybridTranscriptionService(
             CactusSTTMode.PlatformOnly ->
                 (platform.isAvailable() && platform.isAuthorized()) ||
                     wisprFlow.isAvailable() || kirinki.isAvailable()
+            CactusSTTMode.CustomServer -> sttConfig.customServer != null
             // Rebble modes are dispatched by STTRouter and never reach this service.
             CactusSTTMode.RebbleOnly,
             CactusSTTMode.RebbleFirst,
@@ -390,6 +392,10 @@ class HybridTranscriptionService(
                     val result = remote(willFallbackLocal = false)
                     RoutedResult(result.text, CactusSTTMode.RemoteOnly, result.modelUsed)
                 }
+            }
+            CactusSTTMode.CustomServer -> {
+                val text = customServer.transcribe(audio, sampleRate, language)
+                RoutedResult(text, sttMode, CUSTOM_STT_MODEL_NAME)
             }
             // Rebble modes are routed by STTRouter and never reach this service.
             CactusSTTMode.RebbleOnly,

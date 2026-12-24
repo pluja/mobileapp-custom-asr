@@ -43,6 +43,7 @@ import coredevices.util.sync.SyncHandler
 import coredevices.util.sync.SyncManager
 import coredevices.util.transcription.CactusModelPathProvider
 import coredevices.util.transcription.CactusTranscriptionService
+import coredevices.util.transcription.CustomSttServerService
 import coredevices.util.transcription.HybridTranscriptionService
 import coredevices.util.transcription.KirinkiTranscriptionService
 import coredevices.util.transcription.LocalTranscriptionService
@@ -58,6 +59,7 @@ import dev.gitlive.firebase.firestore.persistentCacheSettings
 import io.rebble.libpebblecommon.plugin.PhoneNetworkMonitor
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.parameter.parametersOf
 import org.koin.dsl.bind
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -129,10 +131,11 @@ val utilModule = module {
     }
     singleOf(::PlatformSpeechRecognizer)
     single {
-        HybridTranscriptionService(get(), get(), get(), get(), get(), get(), get(), getOrNull<PhoneNetworkMonitor>()?.connection)
+        HybridTranscriptionService(get(), get(), get(), get(), get(), get(), get(), get(), getOrNull<PhoneNetworkMonitor>()?.connection)
     } binds arrayOf(TranscriptionService::class, LocalTranscriptionService::class)
     singleOf(::WisprFlowRESTTranscriptionService)
     singleOf(::KirinkiTranscriptionService)
+    single { CustomSttServerService(get(), get(), get(), inject { parametersOf(CustomSttServerService.REQUEST_TIMEOUT) }) }
     single<UsersDao> { UsersDaoImpl({ get() }, get(), get(), get(), get()) }
     singleOf(::HealthSyncTracker)
     single { PlatformHealthSync(get(), get(), get(), lazy { get() }, get()) }

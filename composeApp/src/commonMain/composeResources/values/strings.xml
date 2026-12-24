@@ -109,6 +109,30 @@
     <string name="speech_download_with_size">Download (%1$sMB)</string>
     <string name="speech_download_required">Download Required</string>
 
+    <!-- Custom speech recognition server -->
+    <string name="custom_stt_title">Custom speech server</string>
+    <string name="custom_stt_warning">This is an advanced feature. We can't help with servers you set up yourself. If speech recognition doesn't work, switch to a built-in option before you report a bug.</string>
+    <string name="custom_stt_intro">Use your own server, or any service with an OpenAI-compatible transcription API. For speech recognition, your recordings are sent only to this address. If it can't be reached, speech recognition fails. Index backup is a separate setting and isn't changed.</string>
+    <string name="custom_stt_address">Server address</string>
+    <string name="custom_stt_address_hint">For example https://api.openai.com/v1 or http://192.168.1.5:8000</string>
+    <string name="custom_stt_address_invalid">Enter a full address that starts with http:// or https://</string>
+    <string name="custom_stt_address_unencrypted">http:// isn't encrypted. Only use it on a network you trust.</string>
+    <string name="custom_stt_api_key">API key (optional)</string>
+    <string name="custom_stt_show_key">Show API key</string>
+    <string name="custom_stt_hide_key">Hide API key</string>
+    <string name="custom_stt_model">Model (optional)</string>
+    <string name="custom_stt_model_hint">For example whisper-1. Leave it empty if your server doesn't need one.</string>
+    <string name="custom_stt_test_and_use">Test and use</string>
+    <string name="custom_stt_testing">Testing…</string>
+    <!-- %1$s is a number of milliseconds -->
+    <string name="custom_stt_success">It works. The server answered in %1$s ms and is now used for speech recognition.</string>
+    <string name="custom_stt_error_unreachable">Couldn't reach the server.</string>
+    <!-- %1$s is an HTTP status code -->
+    <string name="custom_stt_error_http">The server answered with an error (HTTP %1$s).</string>
+    <string name="custom_stt_error_not_a_transcription">The reply isn't a transcription.</string>
+    <string name="custom_stt_error_api_not_found">The server answered, but no transcription API was found. Check the address and the model. Tried:</string>
+    <string name="custom_stt_error_save">The server works, but the settings couldn't be saved on this phone.</string>
+
     <!-- Onboarding -->
     <string name="onboarding_get_started">Get Started</string>
     <!-- Followed by device choices: Watch / Index 01 / Both -->

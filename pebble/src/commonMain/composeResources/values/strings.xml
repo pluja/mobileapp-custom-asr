@@ -981,6 +981,7 @@ Data charges may apply, Wi-Fi is recommended.</string>
     <string name="settings_stt_rebble_local_fallback">Rebble (with Local Fallback)</string>
     <string name="settings_stt_local_rebble_fallback">Local (with Rebble Fallback)</string>
     <string name="settings_stt_system">System (On-Device)</string>
+    <string name="settings_stt_custom_server">Custom Server (Advanced)</string>
     <string name="settings_stt_downloading_background">Downloading in the background...</string>
     <string name="settings_offline_models_note">Note: Offline speech recognition is lower accuracy, consider using 'Fallback only' mode to improve results when online</string>
     <string name="settings_error_try_again">Error occurred. Please try again later.</string>
@@ -1106,6 +1107,8 @@ Data charges may apply, Wi-Fi is recommended.</string>
     <string name="settings_system_speech_model">System Speech Model</string>
     <string name="settings_spoken_language">Spoken Language</string>
     <string name="settings_cloud_recognition_provider">Cloud Recognition Provider</string>
+    <string name="settings_custom_speech_server">Custom Speech Server</string>
+    <string name="settings_custom_speech_server_desc">Address, API key and model</string>
     <string name="settings_ignore_other_pebble_apps">Ignore other Pebble apps</string>
     <string name="settings_ignore_other_pebble_apps_desc">Allow connection even when there are other Pebble apps installed on this phone. Warning: this will likely make the connection unreliable if you are using BLE! We don't recommend enabling this</string>
     <string name="settings_send_app_crashes">Send app crashes</string>

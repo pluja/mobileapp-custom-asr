@@ -22,7 +22,10 @@ enum class CactusSTTMode(val id: Int) {
     RebbleFallback(6),
 
     /** OS-native on-device engine: Apple SpeechAnalyzer (iOS 26+) / ML Kit GenAI (Android). */
-    PlatformOnly(7);
+    PlatformOnly(7),
+
+    /** The user's own server, see [coredevices.util.STTConfig.customServer]. */
+    CustomServer(8);
 
     companion object {
         fun fromId(id: Int): CactusSTTMode {

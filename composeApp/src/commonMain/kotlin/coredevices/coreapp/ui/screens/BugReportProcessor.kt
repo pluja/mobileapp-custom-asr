@@ -202,6 +202,7 @@ class BugReportProcessor(
                 CactusSTTMode.RemoteOnly, CactusSTTMode.RemoteFirst -> "Remote"
                 CactusSTTMode.RebbleOnly, CactusSTTMode.RebbleFirst, CactusSTTMode.RebbleFallback -> "Rebble"
                 CactusSTTMode.PlatformOnly -> "Platform"
+                CactusSTTMode.CustomServer -> "Custom server"
                 null -> "None"
             }
             "\nSTT Summary\n" +

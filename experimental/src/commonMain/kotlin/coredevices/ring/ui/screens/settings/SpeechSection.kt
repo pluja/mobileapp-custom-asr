@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +30,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalUriHandler
 import coreapp.ring.generated.resources.Res
+import coreapp.ring.generated.resources.settings_speech_custom_server
+import coreapp.ring.generated.resources.settings_speech_custom_server_subtitle
 import coreapp.ring.generated.resources.settings_speech_delete_model
 import coreapp.ring.generated.resources.settings_speech_download_lite
 import coreapp.ring.generated.resources.settings_speech_download_lite_message
@@ -37,6 +40,8 @@ import coreapp.ring.generated.resources.settings_speech_download_offline
 import coreapp.ring.generated.resources.settings_speech_download_required
 import coreapp.ring.generated.resources.settings_speech_downloading
 import coreapp.ring.generated.resources.settings_speech_engine
+import coreapp.ring.generated.resources.settings_speech_engine_custom
+import coreapp.ring.generated.resources.settings_speech_engine_custom_detail
 import coreapp.ring.generated.resources.settings_speech_engine_download_detail
 import coreapp.ring.generated.resources.settings_speech_engine_local_first
 import coreapp.ring.generated.resources.settings_speech_engine_local_only
@@ -105,6 +110,7 @@ internal val indexSpeechModes: List<CactusSTTMode> = listOf(
     CactusSTTMode.RemoteFirst,
     CactusSTTMode.LocalFirst,
     CactusSTTMode.LocalOnly,
+    CactusSTTMode.CustomServer,
 )
 
 @Composable
@@ -114,6 +120,7 @@ internal fun CactusSTTMode.speechEngineName(): String = when (this) {
     CactusSTTMode.RemoteFirst -> stringResource(Res.string.settings_speech_engine_remote_first)
     CactusSTTMode.LocalFirst -> stringResource(Res.string.settings_speech_engine_local_first)
     CactusSTTMode.LocalOnly -> stringResource(Res.string.settings_speech_engine_local_only)
+    CactusSTTMode.CustomServer -> stringResource(Res.string.settings_speech_engine_custom)
     CactusSTTMode.RebbleOnly, CactusSTTMode.RebbleFirst, CactusSTTMode.RebbleFallback -> name
 }
 
@@ -124,12 +131,13 @@ internal fun CactusSTTMode.speechEngineDetail(): String = when (this) {
     CactusSTTMode.RemoteFirst -> stringResource(Res.string.settings_speech_engine_download_detail)
     CactusSTTMode.LocalFirst -> stringResource(Res.string.settings_speech_engine_download_detail)
     CactusSTTMode.LocalOnly -> stringResource(Res.string.settings_speech_engine_local_only_detail)
+    CactusSTTMode.CustomServer -> stringResource(Res.string.settings_speech_engine_custom_detail)
     CactusSTTMode.RebbleOnly, CactusSTTMode.RebbleFirst, CactusSTTMode.RebbleFallback -> ""
 }
 
 /** Cloud transcription runs against the Core account, matching the watch settings screen's guard. */
 internal fun CactusSTTMode.needsSignIn(): Boolean =
-    this != CactusSTTMode.LocalOnly && this != CactusSTTMode.PlatformOnly
+    this != CactusSTTMode.LocalOnly && this != CactusSTTMode.PlatformOnly && this != CactusSTTMode.CustomServer
 
 internal fun CactusSTTMode.needsLocalModel(): Boolean =
     this == CactusSTTMode.LocalOnly ||
@@ -138,7 +146,7 @@ internal fun CactusSTTMode.needsLocalModel(): Boolean =
 
 /** Hardware can't run this engine, so picking it would never work. */
 internal fun speechEngineBlockedReason(mode: CactusSTTMode, onDeviceSupported: Boolean): StringResource? =
-    if (mode != CactusSTTMode.RemoteOnly && mode != CactusSTTMode.PlatformOnly && !onDeviceSupported) {
+    if (mode.needsLocalModel() && !onDeviceSupported) {
         Res.string.settings_speech_engine_unsupported
     } else {
         null
@@ -200,6 +208,7 @@ fun SpeechSection(
     onRequireSignIn: () -> Unit,
     /** Opens the routed speech model download dialog for the configured engine. */
     onShowModelDownload: () -> Unit,
+    onConfigureCustomServer: () -> Unit,
 ) {
     var showEngineSheet by remember { mutableStateOf(false) }
     var showModelSheet by remember { mutableStateOf(false) }
@@ -264,15 +273,23 @@ fun SpeechSection(
             onClick = onShowModelDownload,
         )
     }
-    val uriHandler = LocalUriHandler.current
-    Text(
-        stringResource(Res.string.settings_speech_wispr),
-        fontSize = 12.sp,
-        color = IndexTheme.colors.onSurfaceVariant,
-        modifier = Modifier
-            .clickable { uriHandler.openUrlSafely(WISPR_URL) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+    if (mode == CactusSTTMode.CustomServer) {
+        SettingsRow(
+            title = stringResource(Res.string.settings_speech_custom_server),
+            subtitle = stringResource(Res.string.settings_speech_custom_server_subtitle),
+            onClick = onConfigureCustomServer,
+        )
+    } else {
+        val uriHandler = LocalUriHandler.current
+        Text(
+            stringResource(Res.string.settings_speech_wispr),
+            fontSize = 12.sp,
+            color = IndexTheme.colors.onSurfaceVariant,
+            modifier = Modifier
+                .clickable { uriHandler.openUrlSafely(WISPR_URL) }
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
 
     if (showEngineSheet) {
         SpeechEngineSheet(
@@ -285,6 +302,7 @@ fun SpeechSection(
             onSelect = { selected, needsDownload ->
                 showEngineSheet = false
                 when {
+                    selected == CactusSTTMode.CustomServer -> onConfigureCustomServer()
                     selected.needsSignIn() && !signedIn -> onRequireSignIn()
                     selected == CactusSTTMode.PlatformOnly -> {
                         onSelectMode(selected)
@@ -432,6 +450,7 @@ private fun SpeechEngineSheet(
                             mode == CactusSTTMode.RemoteOnly -> Icons.Default.Cloud
                             mode == CactusSTTMode.LocalOnly ||
                                 mode == CactusSTTMode.PlatformOnly -> Icons.Default.Smartphone
+                            mode == CactusSTTMode.CustomServer -> Icons.Default.Dns
                             else -> Icons.Default.CloudSync
                         },
                         contentDescription = null,

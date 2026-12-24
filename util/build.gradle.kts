@@ -129,6 +129,7 @@ kotlin {
                 implementation(libs.kotlin.test)
                 implementation(libs.coroutines.test)
                 implementation(libs.settings.test)
+                implementation(libs.ktor.client.mock)
             }
         }
 
