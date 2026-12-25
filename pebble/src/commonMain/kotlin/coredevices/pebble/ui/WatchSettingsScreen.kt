@@ -399,6 +399,7 @@ import coreapp.util.generated.resources.Res as UtilRes
 import coreapp.util.generated.resources.automatic
 import coreapp.util.generated.resources.permission_description_send_sms
 import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.custom_stt_warning
 import coreapp.util.generated.resources.ok
 import coredevices.CoreBackgroundSync
 import coredevices.EnableExperimentalDevices
@@ -429,6 +430,7 @@ import coredevices.ui.ConfirmDialog
 import coredevices.ui.CoreLinearProgressIndicator
 import coredevices.ui.M3Dialog
 import coredevices.ui.SignInDialog
+import coredevices.ui.WarningBanner
 import coredevices.util.CoreConfig
 import coredevices.util.CoreConfigHolder
 import coredevices.util.Permission
@@ -2237,8 +2239,14 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         }
                     },
                     extraSupportingContent = {
-                        modelDownloadState.takeIf { it.inProgress }?.let { state ->
-                            Column {
+                        Column {
+                            if (coreConfig.sttConfig.mode == CactusSTTMode.CustomServer) {
+                                WarningBanner(
+                                    stringResource(UtilRes.string.custom_stt_warning),
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                )
+                            }
+                            modelDownloadState.takeIf { it.inProgress }?.let { state ->
                                 Text(
                                     text = stringResource(Res.string.settings_stt_downloading_background),
                                     style = MaterialTheme.typography.bodySmall,

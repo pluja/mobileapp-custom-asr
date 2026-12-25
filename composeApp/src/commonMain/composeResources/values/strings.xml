@@ -111,7 +111,6 @@
 
     <!-- Custom speech recognition server -->
     <string name="custom_stt_title">Custom speech server</string>
-    <string name="custom_stt_warning">This is an advanced feature. We can't help with servers you set up yourself. If speech recognition doesn't work, switch to a built-in option before you report a bug.</string>
     <string name="custom_stt_intro">Use your own server, or any service with an OpenAI-compatible transcription API. For speech recognition, your recordings are sent only to this address. If it can't be reached, speech recognition fails. Index backup is a separate setting and isn't changed.</string>
     <string name="custom_stt_address">Server address</string>
     <string name="custom_stt_address_hint">For example https://api.openai.com/v1 or http://192.168.1.5:8000</string>
