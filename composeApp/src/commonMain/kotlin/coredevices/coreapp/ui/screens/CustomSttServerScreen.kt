@@ -48,6 +48,8 @@ import coreapp.composeapp.generated.resources.custom_stt_error_save
 import coreapp.composeapp.generated.resources.custom_stt_error_unreachable
 import coreapp.composeapp.generated.resources.custom_stt_hide_key
 import coreapp.composeapp.generated.resources.custom_stt_intro
+import coreapp.composeapp.generated.resources.custom_stt_language
+import coreapp.composeapp.generated.resources.custom_stt_language_hint
 import coreapp.composeapp.generated.resources.custom_stt_model
 import coreapp.composeapp.generated.resources.custom_stt_model_hint
 import coreapp.composeapp.generated.resources.custom_stt_show_key
@@ -61,6 +63,7 @@ import coreapp.util.generated.resources.custom_stt_warning
 import coredevices.ui.SuccessBanner
 import coredevices.ui.WarningBanner
 import coredevices.util.CoreConfigHolder
+import coredevices.util.CustomSttServer
 import coredevices.util.transcription.CustomSttServerError
 import coredevices.util.transcription.CustomSttServerService
 import coredevices.util.transcription.isValidSttServerUrl
@@ -84,9 +87,13 @@ fun CustomSttServerScreen(coreNav: CoreNav) {
     val service: CustomSttServerService = koinInject()
     val configHolder: CoreConfigHolder = koinInject()
     val scope = rememberCoroutineScope()
-    val savedServer = remember { configHolder.config.value.sttConfig.customServer }
+    val savedConfig = remember { configHolder.config.value.sttConfig }
+    val savedServer = savedConfig.customServer
     var url by remember { mutableStateOf(savedServer?.url.orEmpty()) }
     var model by remember { mutableStateOf(savedServer?.model.orEmpty()) }
+    var language by remember {
+        mutableStateOf(if (savedServer == null) savedConfig.spokenLanguage.orEmpty() else savedServer.language)
+    }
     // Null until the saved key is loaded, so that testing can't replace it with an empty one.
     var apiKey by remember { mutableStateOf<String?>(null) }
     var test by remember { mutableStateOf<ServerTest>(ServerTest.NotRun) }
@@ -108,7 +115,10 @@ fun CustomSttServerScreen(coreNav: CoreNav) {
         test = ServerTest.Running
         scope.launch {
             test = try {
-                val elapsed = service.testAndUse(address, model.trim(), key.filterNot { it.isWhitespace() })
+                val elapsed = service.testAndUse(
+                    CustomSttServer(address, model.trim(), language.trim()),
+                    key.filterNot { it.isWhitespace() },
+                )
                 url = configHolder.config.value.sttConfig.customServer?.url.orEmpty()
                 ServerTest.Passed(elapsed)
             } catch (e: CancellationException) {
@@ -172,6 +182,19 @@ fun CustomSttServerScreen(coreNav: CoreNav) {
                 enabled = editable,
                 label = { Text(stringResource(Res.string.custom_stt_model)) },
                 supportingText = { Text(stringResource(Res.string.custom_stt_model_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = language,
+                onValueChange = {
+                    language = it
+                    test = ServerTest.NotRun
+                },
+                enabled = editable,
+                label = { Text(stringResource(Res.string.custom_stt_language)) },
+                supportingText = { Text(stringResource(Res.string.custom_stt_language_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
                 modifier = Modifier.fillMaxWidth(),

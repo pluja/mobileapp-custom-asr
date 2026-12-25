@@ -394,7 +394,7 @@ class HybridTranscriptionService(
                 }
             }
             CactusSTTMode.CustomServer -> {
-                val text = customServer.transcribe(audio, sampleRate, language)
+                val text = customServer.transcribe(audio, sampleRate)
                 RoutedResult(text, sttMode, CUSTOM_STT_MODEL_NAME)
             }
             // Rebble modes are routed by STTRouter and never reach this service.

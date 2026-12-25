@@ -772,7 +772,7 @@
     <string name="settings_speech_engine_local_only_detail">Complete privacy, requires 400MB download</string>
     <string name="settings_speech_engine_custom_detail">Your own server or API key, set up by you</string>
     <string name="settings_speech_custom_server">Custom Speech Server</string>
-    <string name="settings_speech_custom_server_subtitle">Address, API key and model</string>
+    <string name="settings_speech_custom_server_subtitle">Address, API key, model and language</string>
     <string name="settings_speech_engine_unsupported">This device doesn't support local speech recognition</string>
     <string name="settings_speech_model_downloaded">Downloaded</string>
     <string name="settings_speech_model_download_size">%1$d MB download</string>

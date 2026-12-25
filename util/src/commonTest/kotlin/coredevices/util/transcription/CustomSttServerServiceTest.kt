@@ -36,8 +36,10 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
+private val SPANISH = Regex("""name="?language"?[\s\S]*?\r\n\r\nes\r\n""")
+
 class CustomSttServerServiceTest {
-    private val server = CustomSttServer("http://192.168.1.5:8000/v1/audio/transcriptions", "whisper-large-v3")
+    private val server = CustomSttServer("http://192.168.1.5:8000/v1/audio/transcriptions", "whisper-large-v3", "es")
     private val keys = FakeKeyStorage()
     private val analytics = FakeAnalytics()
     private val requests = mutableListOf<HttpRequestData>()
@@ -60,8 +62,7 @@ class CustomSttServerServiceTest {
         apiKey?.let { keys.tokens["custom_stt_server"] = it }
     }
 
-    private suspend fun CustomSttServerService.transcribeClip(language: STTLanguage = STTLanguage.Automatic) =
-        transcribe(byteArrayOf(1, 2, 3, 4), 16_000, language)
+    private suspend fun CustomSttServerService.transcribeClip() = transcribe(byteArrayOf(1, 2, 3, 4), 16_000)
 
     private suspend fun HttpRequestData.bodyText() = body.toByteArray().decodeToString()
 
@@ -69,7 +70,7 @@ class CustomSttServerServiceTest {
     fun sendsTheClipAsWavAndReturnsTheTrimmedText() = runTest {
         useServer(apiKey = "secret")
 
-        val text = service().transcribeClip(STTLanguage.Specific(setOf("es")))
+        val text = service().transcribeClip()
 
         assertEquals("Hello there.", text)
         val request = requests.single()
@@ -79,7 +80,7 @@ class CustomSttServerServiceTest {
         assertContains(body, "whisper-large-v3")
         assertContains(body, "filename=\"audio.wav\"")
         assertContains(body, "RIFF")
-        assertTrue(Regex("""name="?language"?[\s\S]*?\r\n\r\nes\r\n""").containsMatchIn(body))
+        assertTrue(SPANISH.containsMatchIn(body))
         assertEquals(listOf("transcription.success"), analytics.events.map { it.first })
     }
 
@@ -163,7 +164,7 @@ class CustomSttServerServiceTest {
 
     @Test
     fun aWorkingServerIsSavedAndUsed() = runTest {
-        service().testAndUse(server.url, server.model, "secret")
+        service().testAndUse(server, "secret")
 
         assertEquals(CactusSTTMode.CustomServer, config.config.value.sttConfig.mode)
         assertEquals(server, config.config.value.sttConfig.customServer)
@@ -172,12 +173,24 @@ class CustomSttServerServiceTest {
     }
 
     @Test
+    fun theTestSendsTheLanguageSoARejectedOneIsNotSaved() = runTest {
+        assertFailsWith<CustomSttServerError.HttpError> {
+            service { request ->
+                if (SPANISH.containsMatchIn(request.bodyText())) respond("unknown language", HttpStatusCode.BadRequest)
+                else respond("""{"text":""}""")
+            }.testAndUse(server, "")
+        }
+
+        assertEquals(CoreConfig().sttConfig, config.config.value.sttConfig)
+    }
+
+    @Test
     fun aServerThatFailsTheTestChangesNothing() = runTest {
         keys.tokens["custom_stt_server"] = "old"
 
         val error = assertFailsWith<CustomSttServerError.HttpError> {
             service { respond("wrong key", HttpStatusCode.Unauthorized) }
-                .testAndUse("http://192.168.1.5:8000", server.model, "new")
+                .testAndUse(server.copy(url = "http://192.168.1.5:8000"), "new")
         }
 
         assertEquals(401, error.status)
@@ -196,7 +209,7 @@ class CustomSttServerServiceTest {
             delay(1.seconds)
         }
 
-        val job = launch { service().testAndUse("http://nas.local/v1", "", "new") }
+        val job = launch { service().testAndUse(CustomSttServer("http://nas.local/v1"), "new") }
         keySaved.await()
         job.cancelAndJoin()
 
@@ -208,7 +221,7 @@ class CustomSttServerServiceTest {
     fun anEmptyKeyRemovesTheSavedOne() = runTest {
         keys.tokens["custom_stt_server"] = "old"
 
-        service().testAndUse(server.url, server.model, "")
+        service().testAndUse(server, "")
 
         assertNull(requests.single().headers[HttpHeaders.Authorization])
         assertTrue(keys.tokens.isEmpty())
@@ -221,7 +234,7 @@ class CustomSttServerServiceTest {
         service { request ->
             if (request.url.toString() == withoutVersion) respond("""{"text":""}""")
             else respond("Not Found", HttpStatusCode.NotFound)
-        }.testAndUse("http://nas.local/", "", "")
+        }.testAndUse(CustomSttServer("http://nas.local/"), "")
 
         assertEquals(withoutVersion, config.config.value.sttConfig.customServer?.url)
         assertEquals(
@@ -236,7 +249,7 @@ class CustomSttServerServiceTest {
             service { request ->
                 if ("/v1/" in request.url.toString()) respond("no such model", HttpStatusCode.NotFound)
                 else respond("<html>Welcome</html>")
-            }.testAndUse("http://nas.local", "", "")
+            }.testAndUse(CustomSttServer("http://nas.local"), "")
         }
 
         val (versioned, unversioned) = error.attempts
@@ -251,7 +264,7 @@ class CustomSttServerServiceTest {
     @Test
     fun anUnreachableServerIsOnlyTriedOnce() = runTest {
         assertFailsWith<CustomSttServerError.Unreachable> {
-            service { throw IOException("Connection refused") }.testAndUse("http://nas.local", "", "")
+            service { throw IOException("Connection refused") }.testAndUse(CustomSttServer("http://nas.local"), "")
         }
         assertEquals(1, requests.size)
     }

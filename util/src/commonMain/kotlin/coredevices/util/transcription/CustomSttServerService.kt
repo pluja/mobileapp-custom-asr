@@ -86,11 +86,11 @@ class CustomSttServerService(
 
     suspend fun savedApiKey(): String = tokenStorage.getToken(API_KEY).orEmpty()
 
-    suspend fun transcribe(audio: ByteArray, sampleRate: Int, language: STTLanguage): String {
+    suspend fun transcribe(audio: ByteArray, sampleRate: Int): String {
         val server = configHolder.config.value.sttConfig.customServer
             ?: throw TranscriptionException.TranscriptionServiceUnavailable(CUSTOM_STT_MODEL_NAME)
         return try {
-            request(server, savedApiKey(), audio, sampleRate, language)
+            request(server, savedApiKey(), audio, sampleRate)
                 .also { analytics.logTranscriptionSuccess(CUSTOM_STT_MODEL_NAME) }
         } catch (e: CustomSttServerError) {
             val failure = if (e.isTransient) {
@@ -108,11 +108,11 @@ class CustomSttServerService(
     }
 
     /**
-     * Looks for a transcription API at [address] and, only if one answers a test request, saves it
-     * and switches speech recognition to it. Returns how long it took to answer.
+     * Looks for a transcription API at the address of [settings] and, only if one answers a test
+     * request, saves it and switches speech recognition to it. Returns how long it took to answer.
      */
-    suspend fun testAndUse(address: String, model: String, apiKey: String): Duration {
-        val (server, elapsed) = findServer(address, model, apiKey)
+    suspend fun testAndUse(settings: CustomSttServer, apiKey: String): Duration {
+        val (server, elapsed) = findServer(settings, apiKey)
         // Cancelling between the two writes would leave the new key paired with the old server.
         withContext(NonCancellable) {
             saveApiKey(apiKey)
@@ -134,13 +134,13 @@ class CustomSttServerService(
         }
     }
 
-    private suspend fun findServer(address: String, model: String, apiKey: String): Pair<CustomSttServer, Duration> {
+    private suspend fun findServer(settings: CustomSttServer, apiKey: String): Pair<CustomSttServer, Duration> {
         val silence = ByteArray(TEST_SAMPLE_RATE * Short.SIZE_BYTES)
-        val attempts = transcriptionUrls(address).map { url ->
-            val server = CustomSttServer(url, model)
+        val attempts = transcriptionUrls(settings.url).map { url ->
+            val server = settings.copy(url = url)
             try {
                 val elapsed = measureTime {
-                    request(server, apiKey, silence, TEST_SAMPLE_RATE, STTLanguage.Automatic)
+                    request(server, apiKey, silence, TEST_SAMPLE_RATE)
                 }
                 return server to elapsed
             } catch (e: CustomSttServerError) {
@@ -156,7 +156,6 @@ class CustomSttServerService(
         apiKey: String,
         audio: ByteArray,
         sampleRate: Int,
-        language: STTLanguage,
     ): String {
         val wav = Buffer().apply {
             writeWavHeader(sampleRate, audio.size)
@@ -165,7 +164,7 @@ class CustomSttServerService(
         val form = formData {
             if (server.model.isNotEmpty()) append("model", server.model)
             append("response_format", "json")
-            (language as? STTLanguage.Specific)?.languageCodes?.firstOrNull()?.let { append("language", it) }
+            if (server.language.isNotEmpty()) append("language", server.language)
             append("file", wav, Headers.build {
                 append(HttpHeaders.ContentType, "audio/wav")
                 append(HttpHeaders.ContentDisposition, "filename=\"audio.wav\"")

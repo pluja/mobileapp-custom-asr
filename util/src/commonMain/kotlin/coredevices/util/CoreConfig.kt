@@ -145,7 +145,9 @@ data class CustomSttServer(
     val url: String,
     /** Empty when the server doesn't need one. */
     val model: String = "",
+    /** Sent as typed, since servers differ in the codes they accept. Empty lets the server detect it. */
+    val language: String = "",
 ) {
     /** [STTConfig] is written to the logs, and the address is private to the user. */
-    override fun toString() = "CustomSttServer(model=$model)"
+    override fun toString() = "CustomSttServer(model=$model, language=$language)"
 }
