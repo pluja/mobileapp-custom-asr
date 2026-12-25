@@ -121,6 +121,8 @@
     <string name="custom_stt_hide_key">Hide API key</string>
     <string name="custom_stt_model">Model (optional)</string>
     <string name="custom_stt_model_hint">For example whisper-1. Leave it empty if your server doesn't need one.</string>
+    <string name="custom_stt_language">Language (optional)</string>
+    <string name="custom_stt_language_hint">For example en or es. Leave it empty to let the server detect it.</string>
     <string name="custom_stt_test_and_use">Test and use</string>
     <string name="custom_stt_testing">Testing…</string>
     <!-- %1$s is a number of milliseconds -->
