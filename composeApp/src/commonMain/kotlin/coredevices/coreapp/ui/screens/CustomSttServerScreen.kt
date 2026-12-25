@@ -3,7 +3,6 @@ package coredevices.coreapp.ui.screens
 import CoreNav
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -15,14 +14,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -58,9 +55,11 @@ import coreapp.composeapp.generated.resources.custom_stt_success
 import coreapp.composeapp.generated.resources.custom_stt_test_and_use
 import coreapp.composeapp.generated.resources.custom_stt_testing
 import coreapp.composeapp.generated.resources.custom_stt_title
-import coreapp.composeapp.generated.resources.custom_stt_warning
 import coreapp.util.generated.resources.Res as UtilRes
 import coreapp.util.generated.resources.back
+import coreapp.util.generated.resources.custom_stt_warning
+import coredevices.ui.SuccessBanner
+import coredevices.ui.WarningBanner
 import coredevices.util.CoreConfigHolder
 import coredevices.util.transcription.CustomSttServerError
 import coredevices.util.transcription.CustomSttServerService
@@ -145,7 +144,7 @@ fun CustomSttServerScreen(coreNav: CoreNav) {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AdvancedFeatureWarning()
+            WarningBanner(stringResource(UtilRes.string.custom_stt_warning))
             Text(stringResource(Res.string.custom_stt_intro), style = MaterialTheme.typography.bodyMedium)
             AddressField(
                 url = url,
@@ -190,24 +189,6 @@ fun CustomSttServerScreen(coreNav: CoreNav) {
                 )
             }
             TestResult(test)
-        }
-    }
-}
-
-@Composable
-private fun AdvancedFeatureWarning() {
-    Surface(
-        color = MaterialTheme.colorScheme.tertiaryContainer,
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(Icons.Default.Warning, contentDescription = null)
-            Text(stringResource(Res.string.custom_stt_warning), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
@@ -267,9 +248,8 @@ private fun ApiKeyField(apiKey: String, enabled: Boolean, onChange: (String) -> 
 private fun TestResult(test: ServerTest) {
     when (test) {
         ServerTest.NotRun, ServerTest.Running -> Unit
-        is ServerTest.Passed -> Text(
-            stringResource(Res.string.custom_stt_success, test.elapsed.inWholeMilliseconds.toString()),
-            color = MaterialTheme.colorScheme.primary,
+        is ServerTest.Passed -> SuccessBanner(
+            stringResource(Res.string.custom_stt_success, test.elapsed.inWholeMilliseconds.toString())
         )
         is ServerTest.Failed -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(errorText(test.error), color = MaterialTheme.colorScheme.error)

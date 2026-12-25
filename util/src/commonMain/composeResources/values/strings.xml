@@ -130,4 +130,7 @@
         <item quantity="one">%1$dd ago</item>
         <item quantity="other">%1$dd ago</item>
     </plurals>
+
+    <!-- Shown wherever the custom speech server is chosen or set up -->
+    <string name="custom_stt_warning">This is an advanced feature. We can't help with servers you set up yourself. If speech recognition doesn't work, switch to a built-in option before you report a bug.</string>
 </resources>

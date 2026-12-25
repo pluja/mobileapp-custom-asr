@@ -65,6 +65,7 @@ import coreapp.ring.generated.resources.settings_speech_sign_in_required
 import coreapp.ring.generated.resources.settings_speech_wispr
 import coreapp.util.generated.resources.automatic
 import coreapp.util.generated.resources.cancel
+import coreapp.util.generated.resources.custom_stt_warning
 import coredevices.util.models.ModelDownloadStatus
 import coredevices.util.models.inProgressSlug
 import coredevices.util.models.ModelInfo
@@ -87,6 +88,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.TextButton
 import coredevices.ui.M3Dialog
+import coredevices.ui.WarningBanner
 import coredevices.ring.ui.theme.IndexTheme
 import coredevices.util.models.CactusSTTMode
 import coredevices.util.transcription.PlatformSpeechRecognizer
@@ -252,6 +254,12 @@ fun SpeechSection(
         subtitle = mode.speechEngineName(),
         onClick = { showEngineSheet = true },
     )
+    if (mode == CactusSTTMode.CustomServer) {
+        WarningBanner(
+            stringResource(UtilRes.string.custom_stt_warning),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
+    }
     SettingsRow(
         title = stringResource(Res.string.settings_speech_language),
         subtitle = spokenLanguageRowSubtitle(spokenLanguage, languageSelectable),
