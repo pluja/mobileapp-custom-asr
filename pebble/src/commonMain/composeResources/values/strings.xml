@@ -1108,7 +1108,7 @@ Data charges may apply, Wi-Fi is recommended.</string>
     <string name="settings_spoken_language">Spoken Language</string>
     <string name="settings_cloud_recognition_provider">Cloud Recognition Provider</string>
     <string name="settings_custom_speech_server">Custom Speech Server</string>
-    <string name="settings_custom_speech_server_desc">Address, API key and model</string>
+    <string name="settings_custom_speech_server_desc">Address, API key, model and language</string>
     <string name="settings_ignore_other_pebble_apps">Ignore other Pebble apps</string>
     <string name="settings_ignore_other_pebble_apps_desc">Allow connection even when there are other Pebble apps installed on this phone. Warning: this will likely make the connection unreliable if you are using BLE! We don't recommend enabling this</string>
     <string name="settings_send_app_crashes">Send app crashes</string>

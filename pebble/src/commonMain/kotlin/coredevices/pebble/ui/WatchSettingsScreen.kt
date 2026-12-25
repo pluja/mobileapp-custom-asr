@@ -2239,14 +2239,8 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                         }
                     },
                     extraSupportingContent = {
-                        Column {
-                            if (coreConfig.sttConfig.mode == CactusSTTMode.CustomServer) {
-                                WarningBanner(
-                                    stringResource(UtilRes.string.custom_stt_warning),
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                )
-                            }
-                            modelDownloadState.takeIf { it.inProgress }?.let { state ->
+                        modelDownloadState.takeIf { it.inProgress }?.let { state ->
+                            Column {
                                 Text(
                                     text = stringResource(Res.string.settings_stt_downloading_background),
                                     style = MaterialTheme.typography.bodySmall,
@@ -2260,6 +2254,14 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                                     modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
                                 )
                             }
+                        }
+                    },
+                    contentBelowSelector = {
+                        if (coreConfig.sttConfig.mode == CactusSTTMode.CustomServer) {
+                            WarningBanner(
+                                stringResource(UtilRes.string.custom_stt_warning),
+                                modifier = Modifier.padding(vertical = 8.dp),
+                            )
                         }
                     },
                 ),
@@ -2314,6 +2316,7 @@ fun rememberSettingsItemsState(navBarNav: NavBarNav?, snackbarDisplay: SnackbarD
                     keywords = "language stt speech recognition locale iso",
                     topLevelType = TopLevelType.Phone,
                     section = Section.Speech,
+                    show = { coreConfig.sttConfig.mode != CactusSTTMode.CustomServer },
                     action = { showSpokenLanguageDialog = true },
                 ),
                 SettingsItem(
@@ -3512,6 +3515,7 @@ fun <T> basicSettingsDropdownItem(
     extraSupportingContent: (@Composable () -> Unit)? = null,
     /** Under the description rather than beside the title, for long values. */
     selectorBelow: Boolean = false,
+    contentBelowSelector: (@Composable () -> Unit)? = null,
     /** Shown in a popup from an info button beside the title. */
     details: (@Composable () -> Unit)? = null,
 ) = SettingsItem(
@@ -3587,6 +3591,7 @@ fun <T> basicSettingsDropdownItem(
                         extraSupportingContent?.invoke()
                     }
                     if (selectorBelow) selector()
+                    contentBelowSelector?.invoke()
                 }
             },
             shadowElevation = ELEVATION,

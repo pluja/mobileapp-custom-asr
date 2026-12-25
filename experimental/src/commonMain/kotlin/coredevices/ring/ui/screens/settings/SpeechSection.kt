@@ -259,13 +259,14 @@ fun SpeechSection(
             stringResource(UtilRes.string.custom_stt_warning),
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
+    } else {
+        SettingsRow(
+            title = stringResource(Res.string.settings_speech_language),
+            subtitle = spokenLanguageRowSubtitle(spokenLanguage, languageSelectable),
+            enabled = languageSelectable,
+            onClick = { showLanguageSheet = true },
+        )
     }
-    SettingsRow(
-        title = stringResource(Res.string.settings_speech_language),
-        subtitle = spokenLanguageRowSubtitle(spokenLanguage, languageSelectable),
-        enabled = languageSelectable,
-        onClick = { showLanguageSheet = true },
-    )
     if (mode.needsLocalModel() && onDeviceSupported) {
         SettingsRow(
             title = stringResource(Res.string.settings_speech_model),
