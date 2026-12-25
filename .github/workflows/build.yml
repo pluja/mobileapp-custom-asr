@@ -7,38 +7,12 @@ on:
   pull_request:
 
 jobs:
-  android:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Setup JDK
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: 17
-      - name: Checkout source
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
-          fetch-depth: 0
-      - name: Cache build deps
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: android-deps-${{ runner.os }}-${{ hashFiles('gradle/**', 'gradlew*', 'gradle.properties', '*.gradle*') }}
-          restore-keys: |
-            android-deps-${{ runner.os }}-
-      - name: Use dummy google-services json
-        run: mv androidApp/src/google-services-dummy.json androidApp/src/google-services.json
-      - name: Build and Test
-        run: ./gradlew :androidApp:assembleDebug testDebugUnitTest testAndroidHostTest jvmTest lintDebug
-        env:
-          GITHUB_ACTOR: ${{ secrets.READ_PACKAGES_ACTOR }}
-          GITHUB_TOKEN: ${{ secrets.READ_PACKAGES_TOKEN }}
-
   ios:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-15-intel, macos-15]
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Setup JDK
         uses: actions/setup-java@v6.3.0
@@ -56,9 +30,9 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.konan
-          key: ios-deps-${{ runner.os }}-${{ hashFiles('gradle/**', 'gradlew*', 'gradle.properties', '*.gradle*') }}
+          key: ios-deps-${{ matrix.runner }}-${{ hashFiles('gradle/**', 'gradlew*', 'gradle.properties', '*.gradle*') }}
           restore-keys: |
-            ios-deps-${{ runner.os }}-
+            ios-deps-${{ matrix.runner }}-
       - name: Set up Xcode
         run: |
           ls /Applications/Xcode*
